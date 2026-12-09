@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paleta do Dia</title>
+<meta name="claude:search" content="Sorteador diário de paletas de cores em estilo caça-níquel: a pessoa escolhe 3 ou 4 cores e os rolos param um a um revelando cada cor com seu código HEX. São 3 paletas por dia, iguais para todos, de coleções como estações do ano, viagens, doces e cafés e natureza. Visual claro em preto, branco e cinza, com cópia dos códigos, imagem em card para colar como adesivo no story e uma aba Meu ano, um calendário anual que vai sendo colorido com a paleta favorita de cada dia.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+/* VOICE: leve e brincalhão, mas limpo como os apps de Finanças e Planner.
+   IDEA: um caça-níquel de cores: os rolos giram e param um por um.
+   PICTURE: a máquina preta com os rolos é o centro da primeira tela.
+   COLOUR and TYPE: só preto, branco e cinza; a cor vem apenas das paletas. Plus Jakarta Sans.
+   LAYOUT: abas Sortear e Meu ano; uma coluna no celular; no computador, máquina e resultado à esquerda, hoje à direita; Meu ano com 12 meses e o dia escolhido ao lado. */
+:root{color-scheme:light;
+  --bg:#F4F4F4;--surface:#FFFFFF;--surface-2:#EFEFEF;--line:#E3E3E3;
+  --ink:#141414;--ink-2:#5C5C5C;--ink-3:#959595;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.05);
+  --f:"Plus Jakarta Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --r-lg:22px;--r-md:16px;--r-sm:12px;--h:clamp(150px,34vw,220px)}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font-family:var(--f);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:10px}
+.wrap{max-width:1120px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-left,0px)) 48px;display:grid;gap:18px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border-radius:14px;background:var(--ink);display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:10px;flex:none}
+.logo i{border-radius:3px;background:#fff}.logo i:nth-child(2){background:#bdbdbd}.logo i:nth-child(3){background:#7a7a7a}.logo i:nth-child(4){background:#e6e6e6}
+h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.date{font-size:13px;color:var(--ink-2)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--ink-2)}
+.card{background:var(--surface);border-radius:var(--r-lg);padding:18px;box-shadow:var(--shadow);border:1px solid var(--line)}
+.col{display:grid;gap:18px;align-content:start}
+.label{font-size:12px;font-weight:600;color:var(--ink-3)}
+h2{font-size:16px;margin:0 0 12px;font-weight:700;letter-spacing:-.01em}
+/* máquina */
+.machine{background:#121212;border-radius:28px;padding:16px;color:#fff;box-shadow:0 14px 34px rgba(0,0,0,.18)}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:2px 4px 14px;font-size:13px;font-weight:600;color:#bdbdbd}
+.dots{display:flex;gap:6px}.dots i{width:9px;height:9px;border-radius:50%;background:#3a3a3a}.dots i.on{background:#fff}
+.reels{display:grid;gap:10px}
+.win{position:relative;height:var(--h);border-radius:16px;overflow:hidden;background:#222}
+.win::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(0,0,0,.32),transparent 22%,transparent 78%,rgba(0,0,0,.32));border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.strip{position:absolute;left:0;right:0;top:0;will-change:transform}
+.strip b{display:grid;place-items:center;height:var(--h);font-size:30px;font-weight:800;color:rgba(255,255,255,.55)}
+.hx{text-align:center;font-size:13.5px;font-weight:700;margin-top:8px;min-height:20px;letter-spacing:.02em}
+.slot.hit .win{animation:hit .45s ease-out}
+@keyframes hit{0%{transform:scale(1)}40%{transform:scale(1.035)}100%{transform:scale(1)}}
+.ctrl{display:grid;gap:12px;margin-top:16px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:#262626;border-radius:14px;padding:4px;gap:4px}
+.seg button{padding:11px 6px;border-radius:11px;font-weight:700;font-size:14px;color:#a8a8a8;min-height:44px}
+.seg button[aria-pressed="true"]{background:#fff;color:#121212}
+.seg button:disabled{cursor:default;opacity:.5}
+.go{min-height:56px;border-radius:16px;background:#fff;color:#121212;font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center;gap:10px}
+.go:disabled{background:#2c2c2c;color:#8d8d8d;cursor:default}
+.go svg{width:20px;height:20px}
+.count{text-align:center;font-size:13px;color:#a8a8a8;min-height:18px}
+/* resultado */
+.rname{font-size:clamp(24px,6vw,32px);font-weight:800;letter-spacing:-.02em;line-height:1.1;margin:4px 0 16px;text-wrap:balance}
+.sw{display:grid;gap:10px}
+.sw button{display:flex;flex-direction:column;text-align:left;border-radius:var(--r-md);border:1px solid var(--line);overflow:hidden;background:var(--surface)}
+.sw button i{display:block;height:110px}
+.sw button span{padding:9px 10px;font-weight:700;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:4px}
+.sw button span svg{width:15px;height:15px;color:var(--ink-3);flex:none}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 16px;border-radius:14px;font-weight:700;font-size:14px;background:var(--surface-2);color:var(--ink)}
+.btn.primary{background:var(--ink);color:#fff}
+.btn svg{width:17px;height:17px}
+.empty{padding:14px 4px;text-align:center;color:var(--ink-3);font-size:13.5px}
+/* listas */
+.item{display:flex;align-items:center;gap:12px;padding:11px 0;width:100%;text-align:left;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.mini{display:flex;flex:none;border-radius:10px;overflow:hidden;width:72px;height:40px;border:1px solid var(--line)}
+.mini i{flex:1}
+.mini.lock{background:repeating-linear-gradient(45deg,var(--surface-2) 0 6px,#f7f7f7 6px 12px);display:grid;place-items:center;color:var(--ink-3)}
+.mini.lock svg{width:16px;height:16px}
+.item .t{font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .m{font-size:12.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item[aria-current="true"] .t{text-decoration:underline;text-underline-offset:3px}
+.day{font-size:12px;font-weight:700;color:var(--ink-3);margin:14px 0 2px}
+.day:first-child{margin-top:0}
+.note{font-size:12.5px;color:var(--ink-3);text-align:center;padding:0 8px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:13.5px;font-weight:600;z-index:60;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+/* cabeçalho, abas, Instagram, reiniciar */
+a{color:inherit}
+.by{display:inline-block;font-size:13px;font-weight:600;color:var(--ink-2);text-decoration:none;margin-top:2px}
+.by:hover{text-decoration:underline}
+.btn.ig{text-decoration:none;background:var(--ink);color:#fff}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--surface-2);border-radius:14px;padding:4px;gap:4px;min-width:240px}
+.tabs button{padding:9px 16px;border-radius:11px;font-weight:700;font-size:14px;color:var(--ink-2);min-height:40px}
+.tabs button[aria-current="page"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.view{display:grid;gap:18px}
+.view[hidden]{display:none}
+.reset{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:14px;border:1px solid #333;color:#d6d6d6;font-weight:600;font-size:13.5px}
+.reset[hidden]{display:none}
+.reset svg{width:16px;height:16px}
+.sub{font-size:13px;color:var(--ink-2)}
+/* calendário do ano */
+.yhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.ynav{display:flex;align-items:center;gap:4px;background:var(--surface-2);border-radius:14px;padding:4px}
+.ynav b{min-width:52px;text-align:center;font-size:15px}
+.ynav button{width:40px;height:40px;border-radius:11px;font-size:22px;font-weight:600;line-height:1}
+.ynav button:hover:not(:disabled){background:var(--surface)}
+.ynav button:disabled{opacity:.3;cursor:default}
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:22px 24px}
+.month h3{margin:0 0 8px;font-size:14px;font-weight:700}
+.wk,.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.wk span{font-size:10.5px;font-weight:700;color:var(--ink-3);text-align:center}
+.days{margin-top:4px}
+.cd{position:relative;aspect-ratio:1;border-radius:7px;background:var(--surface-2);font-size:10.5px;font-weight:600;color:var(--ink-3);display:grid;place-items:center;overflow:hidden}
+.cd.fill{color:transparent;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.cd.fut{background:transparent;color:#c9c9c9;cursor:default}
+.cd.today{outline:2px solid var(--ink);outline-offset:1px}
+.cd[aria-pressed="true"]{outline:2px solid var(--ink-2);outline-offset:1px}
+.cd.today[aria-pressed="true"]{outline-color:var(--ink)}
+.dhead{font-weight:700;font-size:16px;margin-bottom:4px}
+/* favorita */
+.frow{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line)}
+.frow:first-child{border-top:0}
+.frow>.item{border-top:0;flex:1;min-width:0}
+.fav{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;color:var(--ink-3);flex:none;background:var(--surface-2)}
+.fav svg{width:20px;height:20px}
+.fav:hover{color:var(--ink)}
+.fav[aria-pressed="true"]{background:var(--ink);color:#fff}
+.fav[aria-pressed="true"] svg{fill:currentColor}
+.tag{display:inline-block;font-size:11px;font-weight:700;background:var(--ink);color:#fff;border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:1px}
+@media (min-width:900px){
+  .wrap{padding:32px 36px 48px;gap:22px}
+  .grid2{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"m t" "m r";grid-template-rows:auto 1fr;gap:22px;align-items:start}
+  .grid2>.machine{grid-area:m;position:sticky;top:24px}
+  .grid2>#todaycard{grid-area:t}
+  .grid2>#result{grid-area:r}
+  #v-meu-ano{grid-template-columns:minmax(0,1fr) 320px;align-items:start}
+  #dayinfo{position:sticky;top:24px}
+  h1{font-size:28px}
+}
+@media (prefers-reduced-motion:reduce){.slot.hit .win{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><div class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div><h1>Paleta do Dia</h1><a class="by" href="https://www.instagram.com/adenisezini/" target="_blank" rel="noopener">por: @adenisezini</a></div></div>
+    <a class="btn ig" href="https://www.instagram.com/adenisezini/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg>Instagram</a>
+  </header>
+
+  <div class="bar">
+    <nav class="tabs" aria-label="Páginas">
+      <button data-v="sortear">Sortear</button>
+      <button data-v="meu-ano">Meu ano</button>
+    </nav>
+    <span class="chip"><span id="date"></span> · <span id="season"></span></span>
+  </div>
+
+  <div class="view grid2" id="v-sortear">
+    <section class="machine" aria-label="Sorteador">
+      <div class="mhead"><span id="mstat">Paleta 1 de 3 de hoje</span><span class="dots" id="dots"><i></i><i></i><i></i></span></div>
+      <div class="reels" id="reels"></div>
+      <div class="ctrl">
+        <div class="seg" role="group" aria-label="Quantidade de cores">
+          <button data-n="3" aria-pressed="false">3 cores</button>
+          <button data-n="4" aria-pressed="true">4 cores</button>
+        </div>
+        <button class="go" id="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M9 5v14M15 5v14"/></svg><span>Sortear</span></button>
+        <div class="count" id="count"></div>
+        <button class="reset" id="reset" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Reiniciar e sortear de novo</button>
+      </div>
+    </section>
+
+    <section class="card" id="result" aria-live="polite"></section>
+
+    <section class="card" id="todaycard"><h2 style="margin-bottom:2px">Paletas de hoje</h2><p class="sub" style="margin:0 0 8px">Toque no coração para escolher a sua favorita. Ela é a que fica salva no seu calendário.</p><div id="today"></div></section>
+  </div>
+
+  <div class="view" id="v-meu-ano" hidden>
+    <section class="card">
+      <div class="yhead">
+        <div><h2 style="margin:0">Meu ano de cores</h2><div class="sub" id="ycount"></div></div>
+        <div class="ynav"><button id="yprev" aria-label="Ano anterior">‹</button><b id="ylabel"></b><button id="ynext" aria-label="Próximo ano">›</button></div>
+      </div>
+      <div class="months" id="months"></div>
+    </section>
+    <section class="card" id="dayinfo"></section>
+  </div>
+
+  <p class="note">Todo mundo recebe as mesmas 3 paletas no dia, e elas mudam à meia-noite (horário de Brasília). O seu calendário fica salvo só neste aparelho.</p>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+/* ---------- acervo: "Nome|cor1 cor2 cor3 cor4" (a 4ª cor sai quando a pessoa escolhe 3) ---------- */
+const COLS = {
+prim:{name:'Coleção Primavera',season:'primavera',list:`Campo de girassóis|F4C430 3A6EA5 6B8E23 F7F3E3
+Cerejeiras em flor|F4A7B9 2E8B57 FFE07A 3B3B58
+Jardim de tulipas|E63E62 FFD166 4C8C4A 2B3A67
+Manhã de orvalho|A8D5BA F6B8A8 6C8EBF FFF8EC
+Lavanda no campo|9D8DCB F2D16B 6A994E F7F4EF
+Piquenique no parque|E85D5D 7FB069 F6D55C 3D5A80
+Borboletas no jardim|FFB4A2 6FA8DC FFD95A 6D597A
+Ipê-amarelo|FFD23F 5B4B8A 8FB339 F4F1EA
+Chuva de pétalas|F3A6C0 8FC1E3 C5E1A5 7A5C61
+Hortênsias azuis|7A9CC6 F2A7C3 9BC88B FDFBF6
+Feira de flores|FF6F61 FFC145 5DB7DE 4C9F70
+Margaridas ao sol|F9E076 7DA2D6 4A7043 FFFFFF
+Brisa de setembro|9AD1D4 E8A0A0 F4E3B2 5C6F91
+Camomila e mel|F2C14E 8CB5D9 A3C585 6E4E37
+Ninho de passarinho|9FC5E8 D9A066 7B9E6B F2E6D0`},
+ver:{name:'Coleção Verão',season:'verao',list:`Pôr do sol na praia|FF7F50 6A4C93 FFD166 1E6091
+Água de coco|7CC6A4 E76F51 F5E6C8 3E2C1C
+Mar do Caribe|00B4D8 FFD6A5 FF7B9C 023E8A
+Picolé de frutas|FF4F79 FFD23F 4ECDC4 7B2CBF
+Guarda-sol listrado|E63946 F1FAEE 457B9D FFB703
+Areia quente|E9C46A 2A9D8F F4A261 264653
+Tarde de piscina|48CAE4 FFB703 FB6F92 FFFFFF
+Melancia gelada|F25C54 70A288 FFE3A3 2E5E4E
+Festa na laje|FF006E FFBE0B 3A86FF FB5607
+Fim de tarde tropical|F9844A 277DA1 F9C74F 43AA8B
+Concha do mar|F4B6A6 7EC8C8 F9E7B5 5A6C8F
+Abacaxi e hortelã|FFE066 2F9C95 F28482 2F6F4F
+Óculos de sol|FF6B6B 4D96FF FFD93D 1B1B1E
+Noite de verão|0B3C5D D9B310 E56B6F F6F6F6
+Canga colorida|F72585 4CC9F0 FFD60A 7209B7`},
+out:{name:'Coleção Outono',season:'outono',list:`Folhas secas|C1440E 3C7E83 F2C57C 6B3E26
+Chá de canela|A0522D 5E8C6A EAD7C3 2F4858
+Abóbora assada|E86A33 4A7A96 FBE3C8 8A9A5B
+Floresta de outono|D2691E 2E6E5E E9C46A 5B3A29
+Vinho e lareira|722F37 D9A066 3D6A8C F2E8DC
+Maçã do amor|B22222 E9B949 386641 F5DCC8
+Suéter de tricô|C9A27E 7D8FC3 A23B3B F2EDE4
+Caminho de plátanos|D35400 3E6E8E F39C12 F5E6CA
+Pinhão na chapa|6F4E37 C9A227 5E9C76 E9DFD0
+Neblina da tarde|8E6C8A D9A066 B7A99A 5A6E7F
+Mostarda e musgo|D4A017 7C4D8B 8A9A5B E8DFC8
+Doce de figo|7B3F61 C5D86D E8C4C4 3E2A35
+Livro antigo|A68A64 2F6D72 B5523B F3EBDD
+Cobre polido|B87333 1F6F78 F2D0B5 4A3B32
+Entardecer de maio|E07A5F 81B29A F2CC8F 3D405B`},
+inv:{name:'Coleção Inverno',season:'inverno',list:`Chocolate quente|5D3A1A 7FA7C9 C1121F EEDFCC
+Manhã de geada|8FB3D9 F2B5A7 E3EEF5 4A6378
+Cobertor de lã|C17C74 3F8FA6 E3B23C F2EDE8
+Fondue na serra|F2C14E 3E6E51 A0522D F7EAD6
+Pinheiros na neblina|2E5E4E B23A48 D4A373 E8EEF0
+Lareira acesa|C0392B 2C4F7C E67E22 F5D5A0
+Neblina na montanha|7B5EA7 D9A066 9EA7B0 EEF1F3
+Vinho quente|6D213C D9A441 1F8089 E8C8C8
+Café com leite|C8A27C 4A6FA5 8B5E3C F3E9DC
+Noite estrelada|1B2F5B F2D16B 778DA9 E0E1DD
+Pijama de flanela|8C2F39 3B6B8C E0A458 E9D8C4
+Lavanda congelada|9D8DC1 8ED1DC F2C6D2 4F4A68
+Biscoito de gengibre|B5651D 2F6B5E D64545 F4E1C1
+Gorro de tricô|A23B3B 3E5A86 E3B23C F0ECE6
+Primeira geada|8FB3D9 E07A5F F3E9DC 4A5568`},
+via:{name:'Coleção Lugares e Viagens',list:`Pôr do sol em Santorini|F4A261 1D6FA3 E76F51 FFFFFF
+Casas de Burano|F94144 F9C74F 43AA8B 577590
+Ruas de Lisboa|F2C14E 2A7F84 B85C38 E8E1D9
+Mercado de Marrakech|C1440E E9C46A 2A9D8F 6D2E46
+Cerejeiras de Kyoto|F4A7B9 2B4C7E 7FA36B EDF2F4
+Fiordes da Noruega|2E6F8E E9C46A 4F7942 F2F4F3
+Lavanda na Provence|9B8EC4 C9BFE3 E9D985 6F8F5B
+Deserto do Atacama|D97B4A 7B4B94 F2B880 2B4162
+Aurora na Islândia|0B132B 1C7C54 73E2A7 C3F0CA
+Pelourinho|F25F5C FFE066 247BA0 70C1B3
+Lençóis Maranhenses|4FB0C6 F2D7A0 2A6F97 F5EBDC
+Fernando de Noronha|0077B6 F4A261 5A9E5E F1E3C8
+Cafés de Paris|C44536 2F4B6E D8C3A5 F3EDE4
+Ruas de Havana|E85D75 F6BD60 84DCC6 4A6FA5
+Mercado flutuante na Tailândia|FF8C42 FFD23F 3BB273 7768AE
+Riviera Italiana|F9A03F E9EDDE 4D9DE0 E15554
+Campos da Toscana|D9A441 6B8EAE 7A3E2E 8A9A5B
+Neon de Tóquio|FF2E88 7B2FF7 00D4FF 14121F
+Templos de Bali|3E7C59 E9A03B C2485E E8E3D3
+Chapada Diamantina|A0522D 2E6A8E 6B8E23 D99A4E
+Café em Istambul|8C3B2E D4A373 2C6E8F F2E8D9
+Manhattan ao anoitecer|EF8354 3A4F8C F2C14E EDF2F4
+Praias de Tulum|6EC6CA C97B63 EADBC8 2E8B8A
+Colinas de Sintra|E5B45A B5523B 5F7A61 F2EAD7
+Natal em Gramado|8B1E3F 2F5233 E9D5B5 C9A24D
+Jardins de Versalhes|7A9E7E E3A6B8 D4AF37 3C5A40
+Águas de Bonito|00A6A6 7FD8BE F4F1BB 3D5A80
+Muralhas de Cartagena|F28482 3E8FB0 F6BD60 F7EDE2
+Safári no Quênia|C58940 6A994E 3B6EA5 E5BA73
+Ilhas Gregas|0D5EAF F2D16B FFFFFF 7FB7E8
+Cânion no Arizona|B4512D 4E8DA6 F5C396 4E3B47
+Cidade das Artes em Valência|3A7CA5 F28C28 A3D5D3 16324F
+Caminito em Buenos Aires|E63946 F4D35E 2A9D8F 1D3557
+Vinícolas de Mendoza|5E1A2E 4C6B3B D8B48D 9B2C47
+Montanhas de Machu Picchu|4F7942 C1666B 5B8DB8 D9CAB3
+Canais de Amsterdã|7A4E3A C9A27E 3F6E8C EFE9DF
+Igrejas de Ouro Preto|E8D8B0 C29545 3D5A80 F6F2EA
+Copacabana ao amanhecer|FFB4A2 FFE5D9 6FB7C9 1F5673
+Vilarejo em Positano|F7B267 3E8EB8 F25C54 F4845F
+Noite em Marrakech|3D1A3F 8E3B46 E1A140 F4E1C1
+Feira de Camden|FF5D8F 5E60CE 48BFE3 FFD166
+Inverno em Praga|4A5A8C C9A227 B56576 F2E9E4
+Trem pela Suíça|C1121F 2B9348 F1F7ED 3D5A80
+Dunas do Saara|E7B36A 2E6F95 C98543 7B4A2D
+Lagos da Patagônia|2E86AB 5D8C4A E07A5F E1E5E2
+Cidade azul de Chefchaouen|3E7CB1 E2A03F 81A4CD F1E9DB
+Seul à noite|1D1A39 F45B69 F4D35E 4CC9F0
+Vinhedos de Bordeaux|6B1E3A A4506A D7C49E 5A6B3C
+Jericoacoara|F9DCC4 F08A4B 4FB3BF 2D4059
+Pão de Açúcar|1E6091 52B69A D9ED92 F6F4EE
+Mercado de Oaxaca|E4572E F3A712 29335C 669BBC
+Inverno em Nova York|F2F2F2 C1121F 1B4332 B08968
+Baía de Halong|3E8A7E E9B44C A6C4A3 3A3D40
+Floresta Amazônica|2D6A4F F4A259 3A86C8 D8C99B
+Kyoto no outono|B23A48 F2CC8F 1F8580 E07A5F
+Costa Amalfitana|FFD23F 2EC4B6 FF9F1C F6F1E9
+Festival de lanternas|D62828 FCBF49 2B4C7E F77F00
+Ilha de Capri|0F4C81 E07A5F F2D16B 66A5AD
+Paraty colonial|F1E3D3 2A6F97 E9C46A 7A9E7E
+Highlands escoceses|5B7A52 8E6BA3 C9A44A 2E3A46`},
+doc:{name:'Coleção Doces e Cafés',list:`Macarons de framboesa|E75480 8FB996 F7D774 FBE3E8
+Cappuccino cremoso|C8A27C 7FA7C9 8B5E3C F3E5D0
+Bolo de cenoura|F28C28 3E9C7E 5C3A21 F7E1C6
+Brigadeiro gourmet|4E2A1E E85D8A F2C14E E8D5C4
+Torta de limão|F5E663 E26D8A 9CC56F FDFBE8
+Sorvete de pistache|B5C99A E58FA0 F5EBE0 7F9172
+Cheesecake de frutas vermelhas|C1121F 4A5FA8 F4D6CC FFF8F0
+Matcha latte|9CB380 F2B5C4 D9E4C3 4E6B3A
+Churros com doce de leite|C68642 E94F64 2A9D8F F6E7CF
+Pão de mel|7B4A2D 3F88C5 B8834E EED9B7
+Cupcake de morango|F7A1C4 7BC8C1 FFE08A 9C2C52
+Café coado da vovó|6F4E37 D1495B 7FA7C9 EDE0D4
+Brownie com sorvete|3C2218 E8B4B8 8CC0A8 F5EBDD
+Pavlova de verão|FFF5F0 F4A6A6 A7C957 E26D5C
+Pudim de leite|E3A857 D1495B 5B8DB8 F6DFAE
+Açaí na tigela|4A1942 F6E27F E76F51 8FBF6B
+Bem-casado|9C7A54 7FA7C9 F3E7D3 E8A0B4
+Mousse de maracujá|F7C548 6B8E23 8E5BA6 FFFDF2
+Torta de amora|8E3B65 F2D16B 6FA06B F3E8EE
+Croissant amanteigado|E2B26A 3A6EA5 C38A3E F7EAD0
+Chá da tarde inglês|B8A4DE 8DB36A F2B6A0 7E6B8F
+Gelato de framboesa|F45D7E 9ED8C6 FFE5A0 7E1F3B
+Mocha com chantilly|5A3825 D9A066 6C8EBF F2E8DF
+Quindim|F9C80E 3FA796 E85D75 FFF7D6
+Banoffee|F4D35E 5C3D2E 5DA9C9 F6EFE1
+Panna cotta de frutas|E94F64 FDF6EC 7B9E3E F7A9A8
+Doce de abóbora com coco|E8792B FFF8EC 5B8E7D 8C5A3C
+Biscoito amanteigado|D4A66A 5B8DB8 E5989B FAF3E3
+Café gelado|6B4F3A 9ED8DB F2A65A E9DFD3
+Torta holandesa|3B2416 D4B48C 4A7AB8 F5EEDF
+Algodão-doce|F9C6D9 BDE0FE FFFFFF CDB4DB
+Pão de queijo quentinho|F2D492 C0392B 3E7C59 FAF1DC
+Romeu e Julieta|B3263D F3D9A4 3E7C59 FFF7E6
+Chocolate belga|6D3B2A C9A227 2E6B8A F1E3D3
+Sorvete napolitano|F7B5C6 6B4226 FFE9A8 8CC0D8
+Bolo red velvet|9B1B30 F5EFE6 4F7CAC 3A0F16
+Earl Grey com leite|7B6CA8 E6B655 A8A39D F4F0EA
+Tiramisù|6B4E3D 3E7CB1 C9A98A F2E9DC
+Paçoca|C9A27E E63946 2A7F62 F7EEDD
+Bolo de laranja|F49D37 2E8E72 FFF6E6 B5651D
+Merengue de morango|F28FAD 5FB49C FFFFFF C9184A
+Chá de hibisco|D00000 F4D35E 4C9A6A FBE3E3
+Doce de leite artesanal|B5733E 4A6FA5 F4E1C6 E07A5F
+Torta de maçã com canela|C46A2A D62839 6B8F3E E8B97A
+Waffle com mel|E0A458 5B8DB8 E26D8A FFF4E0
+Bombom de cereja|9E1B32 4C8C4A F2C1C8 2E1B14
+Latte de baunilha|D9A066 5F9FD6 E8B4B8 FBF7F0
+Frozen de mirtilo|4A4E8C F2C14E D9DBF1 E57A9A
+Sonho de padaria|E0B27A E85D8A 6FA8DC FFFFFF
+Café com caramelo salgado|7B4B2A C68B59 3E8A7E F1DFC6
+Bolo de fubá com goiabada|E9C46A B23A48 3E6E8E F7EEDB
+Mil-folhas|D9B98C E26D8A 5B8DB8 F5E6C8
+Smoothie de manga|FFB627 E94F64 6A994E FFE8B6
+Palha italiana|8B5A3C 4F86C6 D9B48C F5ECE0
+Chocolate branco com framboesa|E65C7B F8F1E7 7FB685 B8A58A
+Café expresso|2B1A12 A0785A 3F88C5 E8DCCF
+Torta de morango|D7263D 5E8C31 F8BBD0 FFF8F0
+Bolo de coco gelado|7FB3A8 FFFFFF F2C14E EDE6DA
+Chocolate com menta|7B4B2A 3FB58E E8F8F2 3E2723
+Cookies com gotas|C79A63 4F86C6 6B4226 F3E3CC`},
+nat:{name:'Coleção Natureza e Flores',list:`Jardim de lavanda|8E7CC3 F2D16B 6B8F5B E9E2F5
+Mata Atlântica|2D6A4F E76F51 F4C430 D8F3DC
+Rosas do campo|E5989B 6A994E FFCDB2 6D6875
+Orquídea selvagem|A23B72 F2D16B 4F6D3A F3D9E8
+Lago de vitórias-régias|2D6A4F 95D5B2 F7C6D0 1B3A4B
+Cachoeira escondida|3A7CA5 2F7A4F F2C14E D9EEF2
+Musgo e pedra|6B8E23 A26769 9AA5B1 3D3D3D
+Bosque de eucaliptos|5E9C8F D9A066 E8EFEA 7C5C8A
+Girassóis ao entardecer|F4B41A 3E5C9A E36414 3E5C2E
+Flor de cerejeira|F2A7B8 7FB685 8FB8DE FFFFFF
+Campo de papoulas|D62828 4F8A3A F2C14E EAE2B7
+Ipê-roxo|8E5BA6 F2D16B 4A6B3A EDE0F3
+Hibisco no quintal|E5383B 386641 F4C430 FDE2E4
+Samambaias|3A5A40 E07A5F A3B18A DAD7CD
+Jardim de suculentas|8FB9A8 D98C8C C5DCA0 F4E9D8
+Amanhecer na serra|F6BD60 5B8DB8 F5CAC3 7A9E7E
+Floresta de pinheiros|2E6B4A C0392B D4A373 E3E8E1
+Buquê de peônias|F4ACB7 7FB685 FFE5EC 9D8189
+Pantanal|5A7D3A C7A84A 3D6E8C E8DCC2
+Recife de corais|FF6F59 FFB997 2EC4B6 0B3954
+Folhagem tropical|08A045 FF6F59 F2E8CF 0B6E4F
+Begônias na janela|E4572E 5B8E7D F29E4C F6E8D8
+Cerrado florido|C7A250 E8C547 D85A7F 5C6B3E
+Jasmim noturno|2E3F6E E9D8A6 7FB685 F4F1DE
+Lírios brancos|6A8D5D E8A0B4 F2C14E FFFFFF
+Flor de maracujá|7B5EA7 5E8C31 F2E8CF C3B1E1
+Trilha na floresta|6B4F3A 4F86C6 8A9A5B C6B89E
+Jardim japonês|C8553D 1F8F94 F28F3B FFD5C2
+Vale das flores|F79D84 6D597A 8FB8DE F2D0A4
+Bromélias|D7263D F46036 2E294E 1B998B
+Dente-de-leão|F9E04B 5B8DB8 A3B565 FFFDF2
+Margaridas e trevos|F7D44C 8DB580 6F8FCF FFFFFF
+Pôr do sol no campo|F28C6A 5C4D9D F6C177 B7C68B
+Rio de águas claras|467599 E9C46A 9ED8DB 1D3354
+Flor de lótus|F7B7C9 F4D6DE 7FB685 2E5E4E
+Folhas no lago|C1440E 3E7C8C E8A87C 2E3D3F
+Jardim de rosas brancas|6E9460 E8A0B4 FBF8F3 F2D16B
+Glicínias em cascata|A393BF 5F7A61 F2D16B EAE4F2
+Manacá-da-serra|8E6BB2 3E6B48 FFFFFF E5D4EF
+Céu de tempestade|3D4E8C F2C14E B5C1CA 6C7D8C
+Alecrim e sálvia|5E8C6A 9D8DC1 D8E2DC 54605A
+Vitória-régia ao luar|0F2A3D 2D6A4F E8A0B4 F1E9E2
+Campo de trigo|E3C16F 5B8DB8 C9A050 6B7F3E
+Flor de mandacaru|F2F0E6 E9A3C9 6B8F5B 8C7A5B
+Arara-azul|1F5FA6 F4C430 2B9348 0D1B2A
+Praia de pedras|9A9A8E 4F9DB5 E07A5F E8E6DF
+Gerânios na varanda|E63946 2D6A4F F4A3A8 F1FAEE
+Lírios da paz|87A878 F5F7F2 6C8EBF 2F4F3A
+Florada do café|4F772D FFFFFF C0392B 7F4F24
+Cogumelos no bosque|D64045 F6F0E3 4A7D3A B5651D
+Orvalho na teia|7FB7BE F2B5A7 F5F5F0 6F8784
+Tulipas holandesas|E63E62 F49AC1 FFD23F 3E7C4A
+Jardim de cactos|4E9E6E E7789A F2C14E 4A5D3A
+Cerejas maduras|C9304B 3C6E47 F6D2D5 8E1B2E
+Primeira flor da manhã|FFCAD4 A8D5BA FFE5A0 9D8189
+Selva noturna|174C4F F2C14E 40798C 0B2027
+Campo de algodão|D4A373 6FA8DC FFFFFF 6B705C
+Azaleias|E55381 4C6B3C F7A9C4 FDE2EC
+Bambuzal|6A994E E9C46A 3E7CB1 F2E8CF
+Água-viva|B8C0FF FFB4A2 E7C6FF 0D1B2A`}
+};
+const ALL=[];const BYID={};
+for(const [k,c] of Object.entries(COLS)){
+  c.list.split('\n').map(s=>s.trim()).filter(Boolean).forEach((line,i)=>{
+    const [name,cs]=line.split('|');
+    const p={id:k+'-'+(i+1),col:k,cname:c.name,season:c.season||null,name:name.trim(),colors:cs.trim().split(/\s+/).map(h=>'#'+h.toUpperCase())};
+    ALL.push(p);BYID[p.id]=p;
+  });
+}
+const SPIN_COLORS=ALL.flatMap(p=>p.colors);
+
+/* ---------- datas no horário de Brasília ---------- */
+const TZ='America/Sao_Paulo';
+function nowParts(){
+  const d=new Date();
+  try{const o={};new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(d).forEach(p=>o[p.type]=p.value);
+    return {key:`${o.year}-${o.month}-${o.day}`,secs:(+o.hour%24)*3600+(+o.minute)*60+(+o.second)};}
+  catch(e){const p=n=>String(n).padStart(2,'0');return {key:`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`,secs:d.getHours()*3600+d.getMinutes()*60+d.getSeconds()};}
+}
+const toUTC=k=>{const [y,m,d]=k.split('-').map(Number);return Date.UTC(y,m-1,d)};
+const fromUTC=t=>new Date(t).toISOString().slice(0,10);
+const SEASONS={primavera:'Primavera',verao:'Verão',outono:'Outono',inverno:'Inverno'};
+function seasonOf(k){const [,m,d]=k.split('-').map(Number);const md=m*100+d;
+  if(md>=922&&md<=1220)return 'primavera';if(md>=1221||md<=319)return 'verao';if(md>=320&&md<=620)return 'outono';return 'inverno';}
+function longDate(k){const s=new Date(toUTC(k)).toLocaleDateString('pt-BR',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long'});return s.charAt(0).toUpperCase()+s.slice(1);}
+
+/* ---------- as 3 paletas do dia (iguais para todos, sem repetir nos últimos 40 dias) ---------- */
+function hash(s){let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function rng(seed){let a=seed;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const EPOCH='2026-11-01';
+/* semelhança entre paletas (distância de cor no espaço Lab): abaixo de SIMILAR não saem no mesmo dia */
+const SIMILAR=28,LAB={};
+function lab(h){let [r,g,b]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v>.04045?((v+.055)/1.055)**2.4:v/12.92);
+  const X=(r*.4124+g*.3576+b*.1805)/.95047,Y=r*.2126+g*.7152+b*.0722,Z=(r*.0193+g*.1192+b*.9505)/1.08883,f=t=>t>.008856?Math.cbrt(t):7.787*t+16/116;
+  return [116*f(Y)-16,500*(f(X)-f(Y)),200*(f(Y)-f(Z))]}
+const labs=p=>LAB[p.id]||(LAB[p.id]=p.colors.map(lab));
+/* variedade: as 3 primeiras cores precisam ter tons bem diferentes (ex.: azul e amarelo), nunca um tom só */
+function varied(p){const ch=labs(p).slice(0,3).map(([,a,b])=>({c:Math.hypot(a,b),h:(Math.atan2(b,a)*180/Math.PI+360)%360})).filter(x=>x.c>=18);
+  let mx=0;for(let i=0;i<ch.length;i++)for(let j=i+1;j<ch.length;j++){const d=Math.abs(ch[i].h-ch[j].h)%360;mx=Math.max(mx,d>180?360-d:d)}return mx>=80}
+function palDist(p,q){const A=labs(p),B=labs(q),d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]),one=(X,Y)=>X.reduce((s,a)=>s+Math.min(...Y.map(b=>d(a,b))),0)/X.length;return (one(A,B)+one(B,A))/2}
+function picksUntil(target){
+  const out={};let recent=[];
+  const start=Math.min(toUTC(EPOCH),toUTC(target));
+  for(let t=start;t<=toUTC(target);t+=86400000){
+    const k=fromUTC(t),s=seasonOf(k),r=rng(hash('paleta-'+k));
+    const used=new Set(recent);
+    const pool=ALL.filter(p=>(!p.season||p.season===s)&&!used.has(p.id)&&varied(p));
+    for(let i=pool.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+    const pick=[],cols=new Set();
+    const full=ALL.filter(p=>(!p.season||p.season===s)&&varied(p));
+    const take=(list,strict)=>{for(const p of list){if(pick.length===3)return;if(pick.includes(p)||cols.has(p.col)||(strict&&pick.some(q=>palDist(p,q)<SIMILAR)))continue;cols.add(p.col);pick.push(p)}};
+    take(pool,true);take(full,true);take(pool,false);
+    out[k]=pick;recent=recent.concat(pick.map(p=>p.id)).slice(-120);
+  }
+  return out;
+}
+
+/* ---------- guardado neste aparelho ---------- */
+const KEY='paletaDoDia.v1';
+let store={days:{},size:4};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.days)store=Object.assign(store,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+
+/* ---------- estado ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ICON={copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',
+ down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M5 21h14"/></svg>',
+ share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>',
+ lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'};
+let today=nowParts().key,daily=picksUntil(today),shown=null,busy=false,downloads=null;
+let size=store.size===3?3:4;
+const reveals=()=>store.days[today]||[];
+{const r=reveals();if(r.length){const l=r[r.length-1];shown={p:BYID[l.id],n:l.n}}}
+
+/* ---------- rolos ---------- */
+const GREYS=['#2A2A2A','#333333','#2E2E2E','#383838'];
+function buildReels(n,colors){
+  const el=$('reels');el.style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;
+  el.innerHTML=Array.from({length:n},(_,i)=>`<div class="slot"><div class="win"><div class="strip">${colors?`<b style="background:${colors[i]}"></b>`:`<b style="background:${GREYS[i]}">?</b>`}</div></div><div class="hx">${colors?colors[i]:''}</div></div>`).join('');
+}
+function idleReels(){if(shown)buildReels(shown.n,shown.p.colors);else buildReels(size,null)}
+
+async function spin(){
+  if(busy)return;const k=reveals().length;if(k>=3)return;
+  const p=daily[today][k],n=size;busy=true;renderMachine();
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const N=26,el=$('reels');el.style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;
+  el.innerHTML=Array.from({length:n},(_,i)=>{
+    const blocks=[shown&&shown.p.colors[i]?shown.p.colors[i]:GREYS[i]];
+    for(let j=1;j<N-1;j++)blocks.push(SPIN_COLORS[Math.floor(Math.random()*SPIN_COLORS.length)]);
+    blocks.push(p.colors[i]);
+    return `<div class="slot"><div class="win"><div class="strip">${blocks.map(c=>`<b style="background:${c}"></b>`).join('')}</div></div><div class="hx"></div></div>`}).join('');
+  const slots=[...el.querySelectorAll('.slot')];
+  slots[0].offsetHeight;
+  await Promise.all(slots.map((s,i)=>new Promise(res=>{
+    const strip=s.querySelector('.strip'),dur=reduce?.25:1.6+i*.75;
+    strip.style.transition=`transform ${dur}s cubic-bezier(.12,.75,.22,1.04)`;
+    strip.style.transform=`translateY(calc(-${N-1} * var(--h)))`;
+    let done=false;const fin=()=>{if(done)return;done=true;s.querySelector('.hx').textContent=p.colors[i];s.classList.add('hit');res()};
+    strip.addEventListener('transitionend',fin,{once:true});setTimeout(fin,dur*1000+250);
+  })));
+  store.days[today]=reveals().concat([{id:p.id,n}]);save();
+  shown={p,n};busy=false;render();tick();
+}
+
+/* ---------- telas ---------- */
+function renderMachine(){
+  const k=reveals().length,done=k>=3;
+  $('mstat').textContent=busy?'Girando…':done?'As 3 paletas de hoje já saíram':`Paleta ${k+1} de 3 de hoje`;
+  $('dots').innerHTML=[0,1,2].map(i=>`<i class="${i<k?'on':''}"></i>`).join('');
+  document.querySelectorAll('.seg button').forEach(b=>{b.setAttribute('aria-pressed',String(+b.dataset.n===size));b.disabled=busy||done});
+  const go=$('go');go.disabled=busy||done;go.querySelector('span').textContent=busy?'Sorteando…':done?'Volte amanhã':'Sortear';
+  $('reset').hidden=busy||k===0;
+}
+function resetDay(){
+  if(busy)return;store.days[today]=[];delete store.fav[today];save();shown=null;render();tick();
+  toast('Pronto! As paletas de hoje continuam as mesmas');
+}
+function renderResult(){
+  const el=$('result');
+  if(!shown){el.innerHTML=`<div class="label">Resultado</div><div class="rname">Sua paleta aparece aqui</div><p class="empty" style="text-align:left;padding:0">Escolha 3 ou 4 cores e clique em Sortear. Os rolos param um por um e revelam a primeira paleta de hoje.</p>`;return}
+  const {p,n}=shown,cs=p.colors.slice(0,n);
+  el.innerHTML=`<div class="label">${esc(p.cname)}</div><div class="rname">Paleta ${esc(p.name)}</div>
+  <div class="sw" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${cs.map(c=>`<button data-hex="${c}" aria-label="Copiar ${c}"><i style="background:${c}"></i><span>${c}${ICON.copy}</span></button>`).join('')}</div>
+  <div class="acts"><button class="btn primary" id="cpall">${ICON.copy}Copiar códigos</button>${downloads?`<button class="btn" id="dl">${ICON.down}Baixar imagem</button>`:''}<button class="btn" id="sh">${ICON.share}Compartilhar</button></div>`;
+}
+function itemRow(p,n,cur){return `<button class="item" data-id="${p.id}" data-n="${n}" aria-current="${cur}"><span class="mini">${p.colors.slice(0,n).map(c=>`<i style="background:${c}"></i>`).join('')}</span><span class="grow"><div class="t">${esc(p.name)}</div><div class="m">${esc(p.cname)} · ${n} cores</div></span></button>`}
+const isShown=(id,n)=>!!shown&&shown.p.id===id&&shown.n===n;
+function renderToday(){
+  const r=reveals();
+  $('today').innerHTML=[0,1,2].map(i=>{const x=r[i];if(x&&BYID[x.id])return favRow(x,today,isShown(x.id,x.n));
+    return `<div class="item"><span class="mini lock">${ICON.lock}</span><span class="grow"><div class="t" style="color:var(--ink-3)">Paleta ${i+1}</div><div class="m">${i===r.length?'Próxima a ser sorteada':'Ainda não revelada'}</div></span></div>`}).join('');
+}
+/* ---------- Meu ano: calendário que vai sendo colorido ---------- */
+const MONTHS=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+let year=+today.slice(0,4),selDay=today;
+const dayList=k=>(store.days[k]||[]).filter(x=>BYID[x.id]);
+/* favorita do dia: é a que pinta o calendário (sem favorita, vale a primeira revelada) */
+if(!store.fav||typeof store.fav!=='object')store.fav={};
+const favOf=k=>{const id=store.fav[k];return dayList(k).find(x=>x.id===id)||null};
+const calEntry=k=>favOf(k)||dayList(k)[0]||null;
+const HEART='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-9.2-9A5 5 0 0 1 12 6a5 5 0 0 1 9.2 5c-2.2 4.6-9.2 9-9.2 9z"/></svg>';
+function favRow(x,k,cur){const on=store.fav[k]===x.id,p=BYID[x.id];
+  return `<div class="frow">${itemRow(p,x.n,cur).replace('</div><div class="m">',on?'<span class="tag">Favorita</span></div><div class="m">':'</div><div class="m">')}<button class="fav" data-k="${k}" data-id="${x.id}" aria-pressed="${on}" aria-label="${on?'Tirar dos favoritos':'Escolher como favorita'}: ${esc(p.name)}">${HEART}</button></div>`}
+function toggleFav(b){const k=b.dataset.k,id=b.dataset.id;
+  if(store.fav[k]===id){delete store.fav[k];toast('Favorita desmarcada')}else{store.fav[k]=id;toast('Favorita salva no seu calendário')}
+  save();renderToday();renderYear()}
+const firstYear=()=>Math.min(+today.slice(0,4),...Object.keys(store.days).filter(k=>dayList(k).length).map(k=>+k.slice(0,4)));
+function renderYear(){
+  const p2=n=>String(n).padStart(2,'0');
+  $('ylabel').textContent=year;$('yprev').disabled=year<=firstYear();$('ynext').disabled=year>=+today.slice(0,4);
+  const filled=Object.keys(store.days).filter(k=>k.startsWith(year+'-')&&dayList(k).length).length;
+  $('ycount').textContent=filled?`${filled} ${filled===1?'dia colorido':'dias coloridos'} em ${year}`:'Cada dia em que você sortear ganha as cores da sua paleta';
+  $('months').innerHTML=MONTHS.map((mn,m)=>{
+    const lead=new Date(Date.UTC(year,m,1)).getUTCDay(),len=new Date(Date.UTC(year,m+1,0)).getUTCDate();
+    let cells='<span></span>'.repeat(lead);
+    for(let d=1;d<=len;d++){
+      const k=`${year}-${p2(m+1)}-${p2(d)}`,list=dayList(k),fut=k>today;
+      const cls=['cd',list.length?'fill':'',fut?'fut':'',k===today?'today':''].join(' ');
+      const e=calEntry(k);let bg='';if(e){const cs=BYID[e.id].colors.slice(0,e.n),w=100/cs.length;bg=`background:linear-gradient(90deg,${cs.map((c,i)=>`${c} ${i*w}% ${(i+1)*w}%`).join(',')})`}
+      cells+=`<button class="${cls}" data-k="${k}" style="${bg}" aria-pressed="${k===selDay}" aria-label="${d} de ${mn}${e?', paleta '+esc(BYID[e.id].name):''}" ${fut?'disabled':''}>${d}</button>`;
+    }
+    return `<div class="month"><h3>${mn}</h3><div class="wk"><span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span></div><div class="days">${cells}</div></div>`}).join('');
+  renderDayInfo();
+}
+function renderDayInfo(){
+  const list=dayList(selDay),el=$('dayinfo');
+  el.innerHTML=`<div class="dhead">${esc(longDate(selDay))}${selDay.slice(0,4)!==today.slice(0,4)?' de '+selDay.slice(0,4):''}</div>`+
+    (list.length?`<p class="sub" style="margin:0 0 6px">${favOf(selDay)?'A favorita é a que pinta o calendário.':'Toque no coração para escolher a favorita deste dia.'} Toque numa paleta para ver os códigos, baixar a imagem ou compartilhar.</p>`+list.map(x=>favRow(x,selDay,false)).join('')
+    :`<p class="empty">${selDay===today?'Você ainda não sorteou hoje. Vá em Sortear para colorir este dia.':'Nenhuma paleta sorteada neste dia.'}</p>`);
+}
+function renderHead(){
+  $('date').textContent=longDate(today);
+  $('season').textContent=SEASONS[seasonOf(today)];
+}
+function render(){renderHead();renderMachine();if(!busy)idleReels();renderResult();renderToday();renderYear()}
+
+/* ---------- abas (#sortear, #meu-ano) ---------- */
+function showView(){
+  const v=location.hash==='#meu-ano'?'meu-ano':'sortear';
+  document.querySelectorAll('.view').forEach(el=>el.hidden=el.id!=='v-'+v);
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v?'page':'false'));
+}
+
+/* ---------- contagem e virada do dia ---------- */
+function tick(){
+  const n=nowParts();
+  if(n.key!==today&&!busy){if(selDay===today)selDay=n.key;today=n.key;year=+today.slice(0,4);daily=picksUntil(today);shown=null;render();}
+  const left=86400-n.secs,p=x=>String(x).padStart(2,'0');
+  $('count').textContent=reveals().length>=3?`Novas paletas em ${p(Math.floor(left/3600))}:${p(Math.floor(left%3600/60))}:${p(left%60)}`:`${3-reveals().length} de 3 paletas ainda disponíveis hoje`;
+}
+
+/* ---------- copiar, imagem e compartilhar ---------- */
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800)}
+async function copy(text,msg){try{await navigator.clipboard.writeText(text);toast(msg)}catch(e){toast('Não deu para copiar aqui')}}
+const shareText=()=>{const {p,n}=shown;return `Paleta do Dia · ${p.cname}\nPaleta ${p.name}\n${p.colors.slice(0,n).join('  ')}\npor @adenisezini`};
+function wrapLines(ctx,text,max){const w=text.split(' '),out=[];let l='';for(const x of w){const t=l?l+' '+x:x;if(ctx.measureText(t).width>max&&l){out.push(l);l=x}else l=t}out.push(l);return out}
+/* imagem: card pequeno com fundo transparente, para colar como adesivo no story */
+function rr(x,X,Y,w,h,[a,b,c,d]){x.beginPath();x.moveTo(X+a,Y);x.lineTo(X+w-b,Y);x.quadraticCurveTo(X+w,Y,X+w,Y+b);x.lineTo(X+w,Y+h-c);x.quadraticCurveTo(X+w,Y+h,X+w-c,Y+h);x.lineTo(X+d,Y+h);x.quadraticCurveTo(X,Y+h,X,Y+h-d);x.lineTo(X,Y+a);x.quadraticCurveTo(X,Y,X+a,Y);x.closePath()}
+async function makeImage(){
+  const {p,n}=shown,cs=p.colors.slice(0,n),S=2.5,M=28,CW=520,P=24,F='"Plus Jakarta Sans",system-ui,sans-serif';
+  try{await Promise.all(['800 30px','600 14px','700 15px'].map(f=>document.fonts.load(f+' "Plus Jakarta Sans"')))}catch(e){}
+  const m=document.createElement('canvas').getContext('2d');m.font=`800 30px ${F}`;
+  const lines=wrapLines(m,'Paleta '+p.name,CW-2*P),titleTop=P+30,swTop=titleTop+lines.length*34+14,boxH=158,CH=swTop+boxH+P+22;
+  const c=document.createElement('canvas');c.width=Math.round((CW+2*M)*S);c.height=Math.round((CH+2*M)*S);
+  const x=c.getContext('2d');x.scale(S,S);x.translate(M,M);
+  x.save();x.shadowColor='rgba(0,0,0,.14)';x.shadowBlur=24;x.shadowOffsetY=6;x.fillStyle='#FFFFFF';rr(x,0,0,CW,CH,[24,24,24,24]);x.fill();x.restore();
+  x.fillStyle='#959595';x.font=`600 14px ${F}`;x.fillText(p.cname,P,P+12);
+  x.fillStyle='#141414';x.font=`800 30px ${F}`;lines.forEach((l,i)=>x.fillText(l,P,titleTop+26+i*34));
+  const gap=10,bw=(CW-2*P-gap*(n-1))/n,ch=boxH-40;
+  cs.forEach((col,i)=>{const bx=P+i*(bw+gap);
+    x.fillStyle=col;rr(x,bx,swTop,bw,ch,[14,14,0,0]);x.fill();
+    x.strokeStyle='#E3E3E3';x.lineWidth=1;rr(x,bx+.5,swTop+.5,bw-1,boxH-1,[14,14,14,14]);x.stroke();
+    x.fillStyle='#141414';x.font=`700 ${n===4?14:15}px ${F}`;x.fillText(col,bx+10,swTop+ch+26)});
+  x.fillStyle='#959595';x.font=`600 12px ${F}`;x.fillText('Paleta do Dia · por @adenisezini',P,CH-P+6);
+  return new Promise(r=>c.toBlob(r,'image/png'));
+}
+async function download(){
+  if(!downloads)return;const b=$('dl');b.disabled=true;
+  try{const blob=await makeImage();const slug=shown.p.name.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-');
+    await downloads.save({filename:`paleta-${slug}.png`,data:blob});toast('Imagem salva')}
+  catch(e){if(e&&e.code!=='declined')toast('Não deu para salvar a imagem aqui')}
+  finally{b.disabled=false}
+}
+async function share(){
+  const text=shareText();
+  try{if(navigator.share){await navigator.share({title:'Paleta do Dia',text});return}}catch(e){if(e&&e.name==='AbortError')return}
+  copy(text,'Texto da paleta copiado, é só colar onde quiser');
+}
+
+/* ---------- eventos ---------- */
+document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;size=+b.dataset.n;store.size=size;save();
+  if(!shown)buildReels(size,null);renderMachine()});
+$('go').addEventListener('click',spin);
+$('result').addEventListener('click',e=>{const s=e.target.closest('[data-hex]');if(s)return copy(s.dataset.hex,'Copiado '+s.dataset.hex);
+  const b=e.target.closest('button');if(!b)return;if(b.id==='cpall')copy(shown.p.colors.slice(0,shown.n).join(' '),'Códigos copiados');if(b.id==='dl')download();if(b.id==='sh')share()});
+const pickItem=e=>{const f=e.target.closest('button.fav');if(f)return toggleFav(f);
+  const b=e.target.closest('button.item');if(!b||busy)return;shown={p:BYID[b.dataset.id],n:+b.dataset.n};
+  if(location.hash==='#meu-ano')location.hash='sortear';render();
+  if(matchMedia('(max-width:899px)').matches)$('result').scrollIntoView({behavior:'smooth',block:'start'})};
+$('today').addEventListener('click',pickItem);$('dayinfo').addEventListener('click',pickItem);
+$('reset').addEventListener('click',resetDay);
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)location.hash=b.dataset.v});
+addEventListener('hashchange',showView);
+$('months').addEventListener('click',e=>{const b=e.target.closest('.cd');if(!b||b.disabled)return;selDay=b.dataset.k;
+  document.querySelectorAll('.cd[aria-pressed="true"]').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');renderDayInfo();
+  if(matchMedia('(max-width:899px)').matches)$('dayinfo').scrollIntoView({behavior:'smooth',block:'nearest'})});
+$('yprev').addEventListener('click',()=>{year--;renderYear()});$('ynext').addEventListener('click',()=>{year++;renderYear()});
+
+showView();render();tick();setInterval(tick,1000);
+if(window.claude&&claude.use)claude.use('downloads').then(d=>{downloads=d;if(d&&!busy)renderResult()}).catch(()=>{});
+}
+</script>
+</body>
+</html>
