@@ -4,7 +4,7 @@
 <meta charset="utf-8" data-own>
 <meta name="viewport" content="width=device-width,initial-scale=1" data-own>
 <title data-own>Paleta do Dia</title>
-<meta data-own name="claude:search" content="Sorteador diário de paletas de cores em estilo caça-níquel: a pessoa escolhe 3 ou 4 cores e os rolos param um a um revelando cada cor com seu código HEX. São 3 paletas por dia, iguais para todos, de coleções como estações do ano, viagens, doces e cafés e natureza. Visual claro em preto, branco e cinza, com cópia dos códigos, imagem em card para colar como adesivo no story e uma aba Meu ano, um calendário anual que vai sendo colorido com a paleta favorita de cada dia.">
+<meta data-own name="claude:search" content="Sorteador de paletas de cores em estilo caça-níquel: a pessoa escolhe 3 ou 4 cores e os rolos param um a um revelando cada cor com seu código HEX. O sorteio é livre, cada pessoa tira a sua e pode sortear quantas vezes quiser, entre coleções como estações do ano, viagens, doces e cafés e natureza. Visual claro em preto, branco e cinza, com cópia dos códigos, imagem em card para colar como adesivo no story e a lista das últimas paletas sorteadas.">
 <link data-own rel="preconnect" href="https://fonts.googleapis.com">
 <link data-own rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <style data-own>
@@ -12,7 +12,7 @@
    IDEA: um caça-níquel de cores: os rolos giram e param um por um.
    PICTURE: a máquina preta com os rolos é o centro da primeira tela.
    COLOUR and TYPE: só preto, branco e cinza; a cor vem apenas das paletas. Plus Jakarta Sans.
-   LAYOUT: abas Sortear e Meu ano; uma coluna no celular; no computador, máquina e resultado à esquerda, hoje à direita; Meu ano com 12 meses e o dia escolhido ao lado. */
+   LAYOUT: uma coluna no celular; no computador, máquina à esquerda, últimas paletas e resultado à direita. Sorteio livre e ilimitado. */
 :root{color-scheme:light;
   --bg:#F4F4F4;--surface:#FFFFFF;--surface-2:#EFEFEF;--line:#E3E3E3;
   --ink:#141414;--ink-2:#5C5C5C;--ink-3:#959595;
@@ -129,7 +129,7 @@ a{color:inherit}
 .fav[aria-pressed="true"] svg{fill:currentColor}
 .tag{display:inline-block;font-size:11px;font-weight:700;background:var(--ink);color:#fff;border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:1px}
 /* painel do acervo (só para a dona do site) */
-.tabs button[hidden]{display:none}
+.tabs button[hidden],.tabs[hidden]{display:none}
 .tabs button{white-space:nowrap;padding-inline:10px}
 @media (max-width:899px){#iout{order:-1}}
 .grow{flex:1;min-width:0}
@@ -199,8 +199,6 @@ a{color:inherit}
   .grid2>.machine{grid-area:m;position:sticky;top:24px}
   .grid2>#todaycard{grid-area:t}
   .grid2>#result{grid-area:r}
-  #v-meu-ano{grid-template-columns:minmax(0,1fr) 320px;align-items:start}
-  #dayinfo{position:sticky;top:24px}
   h1{font-size:28px}
 }
 @media (prefers-reduced-motion:reduce){.slot.hit .win{animation:none}}
@@ -215,9 +213,8 @@ a{color:inherit}
   </header>
 
   <div class="bar">
-    <nav class="tabs" aria-label="Páginas">
+    <nav class="tabs" aria-label="Páginas" id="tabs" hidden>
       <button data-v="sortear">Sortear</button>
-      <button data-v="meu-ano">Meu ano</button>
       <button data-v="painel" id="tabadmin" hidden>Painel</button>
       <button data-v="imagens" id="tabimg" hidden>Imagens</button>
     </nav>
@@ -226,7 +223,7 @@ a{color:inherit}
 
   <div class="view grid2" id="v-sortear">
     <section class="machine" aria-label="Sorteador">
-      <div class="mhead"><span id="mstat">Paleta 1 de 3 de hoje</span><span class="dots" id="dots"><i></i><i></i><i></i></span></div>
+      <div class="mhead"><span id="mstat">Pronto para sortear</span><span class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i></span></div>
       <div class="reels" id="reels"></div>
       <div class="ctrl">
         <div class="seg" role="group" aria-label="Quantidade de cores">
@@ -234,25 +231,12 @@ a{color:inherit}
           <button data-n="4" aria-pressed="true">4 cores</button>
         </div>
         <button class="go" id="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M9 5v14M15 5v14"/></svg><span>Sortear</span></button>
-        <div class="count" id="count"></div>
-        <button class="reset" id="reset" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Reiniciar e sortear de novo</button>
       </div>
     </section>
 
     <section class="card" id="result" aria-live="polite"></section>
 
-    <section class="card" id="todaycard"><h2 style="margin-bottom:2px">Paletas de hoje</h2><p class="sub" style="margin:0 0 8px">Toque no coração para escolher a sua favorita. Ela é a que fica salva no seu calendário.</p><div id="today"></div></section>
-  </div>
-
-  <div class="view" id="v-meu-ano" hidden>
-    <section class="card">
-      <div class="yhead">
-        <div><h2 style="margin:0">Meu ano de cores</h2><div class="sub" id="ycount"></div></div>
-        <div class="ynav"><button id="yprev" aria-label="Ano anterior">‹</button><b id="ylabel"></b><button id="ynext" aria-label="Próximo ano">›</button></div>
-      </div>
-      <div class="months" id="months"></div>
-    </section>
-    <section class="card" id="dayinfo"></section>
+    <section class="card" id="todaycard"><h2 style="margin-bottom:2px">Suas últimas paletas</h2><p class="sub" style="margin:0 0 8px">Sorteie quantas vezes quiser. Toque numa paleta para ver os códigos de novo.</p><div id="today"></div></section>
   </div>
 
   <div class="view" id="v-imagens" hidden>
@@ -290,7 +274,7 @@ a{color:inherit}
     <section class="card" id="anext"></section>
   </div>
 
-  <p class="note">Todo mundo recebe as mesmas 3 paletas no dia, e elas mudam à meia-noite (horário de Brasília). O seu calendário fica salvo só neste aparelho.</p>
+  <p class="note">Cada sorteio é só seu: ninguém tira a mesma sequência. As paletas de estação aparecem só na estação certa do ano.</p>
 </div>
 <div class="toast" id="toast" role="status" data-own></div>
 
@@ -616,8 +600,8 @@ function picksUntil(target,list=ALL){
 
 /* ---------- guardado neste aparelho ---------- */
 const KEY='paletaDoDia.v1';
-let store={days:{},size:4};
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.days)store=Object.assign(store,s)}catch(e){}
+let store={size:4,last:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){store.size=s.size;if(Array.isArray(s.last))store.last=s.last}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
 
 /* ---------- estado ---------- */
@@ -627,10 +611,21 @@ const ICON={copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
  down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M5 21h14"/></svg>',
  share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>',
  lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'};
-let today=nowParts().key,daily=picksUntil(today),shown=null,busy=false,downloads=null;
+let today=nowParts().key,shown=null,busy=false,downloads=null;
 let size=store.size===3?3:4;
-const reveals=()=>store.days[today]||[];
-{const r=reveals();if(r.length){const l=r[r.length-1];shown={p:BYID[l.id],n:l.n}}}
+const lastList=()=>store.last.filter(x=>BYID[x.id]);
+{const l=lastList()[0];if(l)shown={p:BYID[l.id],n:l.n}}
+
+/* ---------- sorteio livre: cada pessoa tira a sua, quantas vezes quiser ---------- */
+/* evita repetir as últimas 12 e nunca tira duas seguidas da mesma coleção ou parecidas */
+function drawPal(){
+  const s=seasonOf(today),seen=new Set(store.last.slice(0,12).map(x=>x.id)),prev=shown&&shown.p;
+  const pool=ALL.filter(p=>(!p.season||p.season===s)&&varied(p));
+  let opts=pool.filter(p=>!seen.has(p.id)&&(!prev||(p.col!==prev.col&&palDist(p,prev)>=SIMILAR)));
+  if(!opts.length)opts=pool.filter(p=>!prev||p.id!==prev.id);
+  if(!opts.length)opts=pool.length?pool:ALL;
+  return opts[Math.floor(Math.random()*opts.length)];
+}
 
 /* ---------- rolos ---------- */
 const GREYS=['#2A2A2A','#333333','#2E2E2E','#383838'];
@@ -641,8 +636,8 @@ function buildReels(n,colors){
 function idleReels(){if(shown)buildReels(shown.n,shown.p.colors);else buildReels(size,null)}
 
 async function spin(){
-  if(busy)return;const k=reveals().length;if(k>=3)return;
-  const p=daily[today][k],n=size;busy=true;renderMachine();
+  if(busy)return;
+  const p=drawPal(),n=size;busy=true;renderMachine();
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const N=26,el=$('reels');el.style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;
   el.innerHTML=Array.from({length:n},(_,i)=>{
@@ -659,26 +654,19 @@ async function spin(){
     let done=false;const fin=()=>{if(done)return;done=true;s.querySelector('.hx').textContent=p.colors[i];s.classList.add('hit');res()};
     strip.addEventListener('transitionend',fin,{once:true});setTimeout(fin,dur*1000+250);
   })));
-  store.days[today]=reveals().concat([{id:p.id,n}]);save();
-  shown={p,n};busy=false;render();tick();
+  store.last=[{id:p.id,n}].concat(store.last).slice(0,8);save();
+  shown={p,n};busy=false;render();
 }
 
 /* ---------- telas ---------- */
 function renderMachine(){
-  const k=reveals().length,done=k>=3;
-  $('mstat').textContent=busy?'Girando…':done?'As 3 paletas de hoje já saíram':`Paleta ${k+1} de 3 de hoje`;
-  $('dots').innerHTML=[0,1,2].map(i=>`<i class="${i<k?'on':''}"></i>`).join('');
-  document.querySelectorAll('.seg button').forEach(b=>{b.setAttribute('aria-pressed',String(+b.dataset.n===size));b.disabled=busy||done});
-  const go=$('go');go.disabled=busy||done;go.querySelector('span').textContent=busy?'Sorteando…':done?'Volte amanhã':'Sortear';
-  $('reset').hidden=busy||k===0;
-}
-function resetDay(){
-  if(busy)return;store.days[today]=[];delete store.fav[today];save();shown=null;render();tick();
-  toast('Pronto! As paletas de hoje continuam as mesmas');
+  $('mstat').textContent=busy?'Girando…':shown?'Quer outra? É só sortear de novo':'Pronto para sortear';
+  document.querySelectorAll('.seg button').forEach(b=>{b.setAttribute('aria-pressed',String(+b.dataset.n===size));b.disabled=busy});
+  const go=$('go');go.disabled=busy;go.querySelector('span').textContent=busy?'Sorteando…':shown?'Sortear de novo':'Sortear';
 }
 function renderResult(){
   const el=$('result');
-  if(!shown){el.innerHTML=`<div class="label">Resultado</div><div class="rname">Sua paleta aparece aqui</div><p class="empty" style="text-align:left;padding:0">Escolha 3 ou 4 cores e clique em Sortear. Os rolos param um por um e revelam a primeira paleta de hoje.</p>`;return}
+  if(!shown){el.innerHTML=`<div class="label">Resultado</div><div class="rname">Sua paleta aparece aqui</div><p class="empty" style="text-align:left;padding:0">Escolha 3 ou 4 cores e clique em Sortear. Os rolos param um por um e revelam a sua paleta.</p>`;return}
   const {p,n}=shown,cs=p.colors.slice(0,n);
   el.innerHTML=`<div class="label">${esc(p.cname)}</div><div class="rname">Paleta ${esc(p.name)}</div>
   <div class="sw" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${cs.map(c=>`<button data-hex="${c}" aria-label="Copiar ${c}"><i style="background:${c}"></i><span>${c}${ICON.copy}</span></button>`).join('')}</div>
@@ -687,68 +675,28 @@ function renderResult(){
 function itemRow(p,n,cur){return `<button class="item" data-id="${p.id}" data-n="${n}" aria-current="${cur}"><span class="mini">${p.colors.slice(0,n).map(c=>`<i style="background:${c}"></i>`).join('')}</span><span class="grow"><div class="t">${esc(p.name)}</div><div class="m">${esc(p.cname)} · ${n} cores</div></span></button>`}
 const isShown=(id,n)=>!!shown&&shown.p.id===id&&shown.n===n;
 function renderToday(){
-  const r=reveals();
-  $('today').innerHTML=[0,1,2].map(i=>{const x=r[i];if(x&&BYID[x.id])return favRow(x,today,isShown(x.id,x.n));
-    return `<div class="item"><span class="mini lock">${ICON.lock}</span><span class="grow"><div class="t" style="color:var(--ink-3)">Paleta ${i+1}</div><div class="m">${i===r.length?'Próxima a ser sorteada':'Ainda não revelada'}</div></span></div>`}).join('');
-}
-/* ---------- Meu ano: calendário que vai sendo colorido ---------- */
-const MONTHS=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
-let year=+today.slice(0,4),selDay=today;
-const dayList=k=>(store.days[k]||[]).filter(x=>BYID[x.id]);
-/* favorita do dia: é a que pinta o calendário (sem favorita, vale a primeira revelada) */
-if(!store.fav||typeof store.fav!=='object')store.fav={};
-const favOf=k=>{const id=store.fav[k];return dayList(k).find(x=>x.id===id)||null};
-const calEntry=k=>favOf(k)||dayList(k)[0]||null;
-const HEART='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-9.2-9A5 5 0 0 1 12 6a5 5 0 0 1 9.2 5c-2.2 4.6-9.2 9-9.2 9z"/></svg>';
-function favRow(x,k,cur){const on=store.fav[k]===x.id,p=BYID[x.id];
-  return `<div class="frow">${itemRow(p,x.n,cur).replace('</div><div class="m">',on?'<span class="tag">Favorita</span></div><div class="m">':'</div><div class="m">')}<button class="fav" data-k="${k}" data-id="${x.id}" aria-pressed="${on}" aria-label="${on?'Tirar dos favoritos':'Escolher como favorita'}: ${esc(p.name)}">${HEART}</button></div>`}
-function toggleFav(b){const k=b.dataset.k,id=b.dataset.id;
-  if(store.fav[k]===id){delete store.fav[k];toast('Favorita desmarcada')}else{store.fav[k]=id;toast('Favorita salva no seu calendário')}
-  save();renderToday();renderYear()}
-const firstYear=()=>Math.min(+today.slice(0,4),...Object.keys(store.days).filter(k=>dayList(k).length).map(k=>+k.slice(0,4)));
-function renderYear(){
-  const p2=n=>String(n).padStart(2,'0');
-  $('ylabel').textContent=year;$('yprev').disabled=year<=firstYear();$('ynext').disabled=year>=+today.slice(0,4);
-  const filled=Object.keys(store.days).filter(k=>k.startsWith(year+'-')&&dayList(k).length).length;
-  $('ycount').textContent=filled?`${filled} ${filled===1?'dia colorido':'dias coloridos'} em ${year}`:'Cada dia em que você sortear ganha as cores da sua paleta';
-  $('months').innerHTML=MONTHS.map((mn,m)=>{
-    const lead=new Date(Date.UTC(year,m,1)).getUTCDay(),len=new Date(Date.UTC(year,m+1,0)).getUTCDate();
-    let cells='<span></span>'.repeat(lead);
-    for(let d=1;d<=len;d++){
-      const k=`${year}-${p2(m+1)}-${p2(d)}`,list=dayList(k),fut=k>today;
-      const cls=['cd',list.length?'fill':'',fut?'fut':'',k===today?'today':''].join(' ');
-      const e=calEntry(k);let bg='';if(e){const cs=BYID[e.id].colors.slice(0,e.n),w=100/cs.length;bg=`background:linear-gradient(90deg,${cs.map((c,i)=>`${c} ${i*w}% ${(i+1)*w}%`).join(',')})`}
-      cells+=`<button class="${cls}" data-k="${k}" style="${bg}" aria-pressed="${k===selDay}" aria-label="${d} de ${mn}${e?', paleta '+esc(BYID[e.id].name):''}" ${fut?'disabled':''}>${d}</button>`;
-    }
-    return `<div class="month"><h3>${mn}</h3><div class="wk"><span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span></div><div class="days">${cells}</div></div>`}).join('');
-  renderDayInfo();
-}
-function renderDayInfo(){
-  const list=dayList(selDay),el=$('dayinfo');
-  el.innerHTML=`<div class="dhead">${esc(longDate(selDay))}${selDay.slice(0,4)!==today.slice(0,4)?' de '+selDay.slice(0,4):''}</div>`+
-    (list.length?`<p class="sub" style="margin:0 0 6px">${favOf(selDay)?'A favorita é a que pinta o calendário.':'Toque no coração para escolher a favorita deste dia.'} Toque numa paleta para ver os códigos, baixar a imagem ou compartilhar.</p>`+list.map(x=>favRow(x,selDay,false)).join('')
-    :`<p class="empty">${selDay===today?'Você ainda não sorteou hoje. Vá em Sortear para colorir este dia.':'Nenhuma paleta sorteada neste dia.'}</p>`);
+  const r=lastList();
+  $('today').innerHTML=r.length?r.map(x=>itemRow(BYID[x.id],x.n,isShown(x.id,x.n))).join('')
+    :`<p class="empty" style="text-align:left;padding:4px 0">As paletas que você sortear aparecem aqui, das mais novas para as mais antigas.</p>`;
 }
 function renderHead(){
   $('date').textContent=longDate(today);
   $('season').textContent=SEASONS[seasonOf(today)];
 }
-function render(){renderHead();renderMachine();if(!busy)idleReels();renderResult();renderToday();renderYear()}
+function render(){renderHead();renderMachine();if(!busy)idleReels();renderResult();renderToday()}
 
-/* ---------- abas (#sortear, #meu-ano) ---------- */
+/* ---------- abas (só aparecem para a dona: #painel, #imagens) ---------- */
 function showView(){
-  const v=location.hash==='#meu-ano'?'meu-ano':canAdmin&&location.hash==='#painel'?'painel':canAdmin&&location.hash==='#imagens'?'imagens':'sortear';
+  const v=canAdmin&&location.hash==='#painel'?'painel':canAdmin&&location.hash==='#imagens'?'imagens':'sortear';
   if(v==='painel')renderAdmin();if(v==='imagens')renderImgs();
   document.querySelectorAll('.view').forEach(el=>el.hidden=el.id!=='v-'+v);
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v?'page':'false'));
 }
 
-/* ---------- contagem e virada do dia ---------- */
+/* ---------- virada do dia (data e estação no topo) ---------- */
 function tick(){
   const n=nowParts();
-  if(n.key!==today&&!busy){if(selDay===today)selDay=n.key;today=n.key;year=+today.slice(0,4);daily=picksUntil(today);shown=null;render();}
-  const left=86400-n.secs,p=x=>String(x).padStart(2,'0');
-  $('count').textContent=reveals().length>=3?`Novas paletas em ${p(Math.floor(left/3600))}:${p(Math.floor(left%3600/60))}:${p(left%60)}`:`${3-reveals().length} de 3 paletas ainda disponíveis hoje`;
+  if(n.key!==today){today=n.key;renderHead()}
 }
 
 /* ---------- copiar, imagem e compartilhar ---------- */
@@ -1014,27 +962,20 @@ document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.clo
 $('go').addEventListener('click',spin);
 $('result').addEventListener('click',e=>{const s=e.target.closest('[data-hex]');if(s)return copy(s.dataset.hex,'Copiado '+s.dataset.hex);
   const b=e.target.closest('button');if(!b)return;if(b.id==='cpall')copy(shown.p.colors.slice(0,shown.n).join(' '),'Códigos copiados');if(b.id==='dl')download();if(b.id==='sh')share()});
-const pickItem=e=>{const f=e.target.closest('button.fav');if(f)return toggleFav(f);
-  const b=e.target.closest('button.item');if(!b||busy)return;shown={p:BYID[b.dataset.id],n:+b.dataset.n};
-  if(location.hash==='#meu-ano')location.hash='sortear';render();
-  if(matchMedia('(max-width:899px)').matches)$('result').scrollIntoView({behavior:'smooth',block:'start'})};
-$('today').addEventListener('click',pickItem);$('dayinfo').addEventListener('click',pickItem);
-$('reset').addEventListener('click',resetDay);
+$('today').addEventListener('click',e=>{
+  const b=e.target.closest('button.item');if(!b||busy)return;shown={p:BYID[b.dataset.id],n:+b.dataset.n};render();
+  if(matchMedia('(max-width:899px)').matches)$('result').scrollIntoView({behavior:'smooth',block:'start'})});
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)location.hash=b.dataset.v});
 addEventListener('hashchange',showView);
-$('months').addEventListener('click',e=>{const b=e.target.closest('.cd');if(!b||b.disabled)return;selDay=b.dataset.k;
-  document.querySelectorAll('.cd[aria-pressed="true"]').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');renderDayInfo();
-  if(matchMedia('(max-width:899px)').matches)$('dayinfo').scrollIntoView({behavior:'smooth',block:'nearest'})});
-$('yprev').addEventListener('click',()=>{year--;renderYear()});$('ynext').addEventListener('click',()=>{year++;renderYear()});
 
-showView();render();tick();setInterval(tick,1000);
+showView();render();setInterval(tick,60000);
 if(window.claude&&claude.use){
   claude.use('downloads').then(d=>{downloads=d;if(d&&!busy)renderResult()}).catch(()=>{});
   claude.use('artifact').then(a=>{artifactNS=a}).catch(()=>{});
   /* o Painel só aparece para quem pode editar o site (a dona) */
   claude.use('user').then(async u=>{if(!u)return;let ok=false;
     try{ok=!!(await u.isOwner())||!!(await u.canEdit())}catch(e){}
-    if(ok){canAdmin=true;$('tabadmin').hidden=false;$('tabimg').hidden=false;showView()}}).catch(()=>{});
+    if(ok){canAdmin=true;$('tabs').hidden=false;$('tabadmin').hidden=false;$('tabimg').hidden=false;showView()}}).catch(()=>{});
 }else{
   /* fora do Claude (site no GitHub): baixa a imagem direto pelo navegador */
   downloads={save:async({filename,data})=>{const u=URL.createObjectURL(data),a=document.createElement('a');
