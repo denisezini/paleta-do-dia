@@ -38,7 +38,8 @@ h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.1
 h2{font-size:16px;margin:0 0 12px;font-weight:700;letter-spacing:-.01em}
 /* máquina */
 .machine{background:#121212;border-radius:28px;padding:16px;color:#fff;box-shadow:0 14px 34px rgba(0,0,0,.18)}
-.mhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:2px 4px 14px;font-size:13px;font-weight:600;color:#bdbdbd}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.mhead{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin:2px 4px 14px;font-size:13px;font-weight:600;color:#bdbdbd}
 .dots{display:flex;gap:6px}.dots i{width:9px;height:9px;border-radius:50%;background:#3a3a3a}.dots i.on{background:#fff}
 .reels{display:grid;gap:10px}
 .win{position:relative;height:var(--h);border-radius:16px;overflow:hidden;background:#222}
@@ -225,7 +226,7 @@ a{color:inherit}
 
   <div class="view grid2" id="v-sortear">
     <section class="machine" aria-label="Sorteador">
-      <div class="mhead"><span id="mstat">Pronto para sortear</span><span class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i></span></div>
+      <div class="mhead"><span id="mstat" class="sr">Pronto para sortear</span><span class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i></span></div>
       <div class="reels" id="reels"></div>
       <div class="ctrl">
         <div class="seg" id="nseg" role="group" aria-label="Quantidade de cores">
@@ -705,7 +706,8 @@ function renderResult(){
   const {p,n,cs,bi,kind}=shown;
   el.innerHTML=`<div class="label">${esc(p.cname)}${kind?' · com cor base':''}</div><div class="rname">Paleta ${esc(p.name)}</div>
   <div class="sw" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${cs.map((c,i)=>`<button data-hex="${c}" aria-label="Copiar ${c}${i===bi?', cor base':''}"><i style="background:${c}"></i><span>${c}${ICON.copy}</span>${i===bi?`<small class="bt">Cor base · ${BASES[kind]}</small>`:''}</button>`).join('')}</div>
-  <div class="acts"><button class="btn primary" id="cpall">${ICON.copy}Copiar códigos</button>${downloads?`<button class="btn" id="dl">${ICON.down}Baixar imagem</button>`:''}<button class="btn" id="sh">${ICON.share}Compartilhar</button></div>`;
+  <div class="acts"><button class="btn primary" id="cpall">${ICON.copy}Copiar códigos</button>${downloads?`<button class="btn" id="dl">${ICON.down}${toGallery()?'Salvar na galeria':'Baixar imagem'}</button>`:''}<button class="btn" id="sh">${ICON.share}Compartilhar</button></div>`;
+  if(downloads&&toGallery())prepImage();
 }
 function itemRow(p,n,cur){return `<button class="item" data-id="${p.id}" data-n="${n}" aria-current="${cur}"><span class="mini">${p.colors.slice(0,n).map(c=>`<i style="background:${c}"></i>`).join('')}</span><span class="grow"><div class="t">${esc(p.name)}</div><div class="m">${esc(p.cname)} · ${n} cores</div></span></button>`}
 const isShown=(id,n,b)=>!!shown&&shown.p.id===id&&shown.n===n&&(shown.kind||null)===(b||null);
@@ -762,10 +764,27 @@ async function makeImage(p,n,pick){
   return new Promise(r=>c.toBlob(r,'image/png'));
 }
 const slugify=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+/* a imagem é preparada assim que a paleta aparece: no celular o compartilhamento precisa abrir na hora do toque */
+let imgCache={key:'',blob:null,job:null};
+const imgKey=()=>shown?shown.p.id+'|'+shown.cs.join():'';
+function prepImage(){const k=imgKey();if(!k||imgCache.key===k)return imgCache.job;
+  const job=makeImage(shown.p,shown.n,shown.cs).then(b=>{if(imgCache.key===k)imgCache.blob=b;return b});
+  imgCache={key:k,blob:null,job};return job}
+/* no celular (fora do Claude): abre o menu do aparelho, onde tem "Salvar imagem" / "Salvar na galeria" */
+const isPhone=matchMedia('(pointer:coarse)').matches&&/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+function canShareFile(){try{return !!(navigator.canShare&&navigator.canShare({files:[new File([''],'x.png',{type:'image/png'})]}))}catch(e){return false}}
+const toGallery=()=>!window.claude&&isPhone&&canShareFile();
 async function download(){
-  if(!downloads)return;const b=$('dl');b.disabled=true;
-  try{const blob=await makeImage(shown.p,shown.n,shown.cs),slug=slugify(shown.p.name);
-    await downloads.save({filename:`paleta-${slug}.png`,data:blob});toast('Imagem salva')}
+  if(!downloads)return;const b=$('dl');
+  const slug=slugify(shown.p.name),filename=`paleta-${slug}.png`;
+  if(toGallery()){
+    const blob=imgCache.key===imgKey()&&imgCache.blob||await prepImage();
+    try{await navigator.share({files:[new File([blob],filename,{type:'image/png'})]});return}
+    catch(e){if(e&&e.name==='AbortError')return}
+  }
+  b.disabled=true;
+  try{const blob=imgCache.key===imgKey()&&imgCache.blob||await prepImage();
+    await downloads.save({filename,data:blob});toast('Imagem salva')}
   catch(e){if(e&&e.code!=='declined')toast('Não deu para salvar a imagem aqui')}
   finally{b.disabled=false}
 }
